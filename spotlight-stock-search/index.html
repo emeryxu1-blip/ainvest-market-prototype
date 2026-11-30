@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="用户在 iPhone 系统搜索输入股票代码、公司名或常用别名，点击本 App 的股票结果，直接打开对应上市证券的 K 线页。"><title>股票 K 线的 Spotlight 检索需求</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="用户在 iPhone 上输入股票代码、公司名称、常用别名，点按本 App 的结果，直接打开该只股票的 K 线。"><title>股票 K 线的 Spotlight 检索需求</title><style>
 :root{color-scheme:light;--ink:#182821;--body:#36473e;--muted:#53665d;--accent:#176746;--line:#d5ded7;--paper:#fcfcf9;--tint:#eff4ef;--font:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Sans 3",system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-padding-top:26px}
@@ -65,21 +65,268 @@ article h2,article h3{break-after:avoid;margin:12pt 0 5pt}article h2{font-size:1
 table{font-size:9pt;display:table}table thead{display:table-header-group;position:static;clip-path:none}tbody{display:table-row-group}tr{display:table-row;break-inside:avoid}th,td{display:table-cell;padding:5pt}
 .references{margin-top:12pt}.data-source{background:none}
 }
-</style></head>
-<body><header class="hero"><div class="wrap"><h1 data-source>股票 K 线的 Spotlight 检索需求</h1><p class="lede" data-source>用户在 iPhone 系统搜索输入股票代码、公司名或常用别名，点击本 App 的股票结果，直接打开对应上市证券的 K 线页。</p></div></header>
-<main class="layout"><aside><nav aria-label="文档目录"><p class="navtitle">目录</p><ul><li><a href="#coverage">收录范围</a></li><li><a href="#metadata">检索字段</a></li><li><a href="#routing">更新与跳转</a></li><li><a href="#acceptance">验收用例</a></li><li><a href="#references">参考资料</a></li></ul></nav></aside><article aria-label="需求正文">
-<h2 id="coverage" data-source>收录范围</h2>
-<p class="data-source" data-source>美股股票24小时热门榜（来自雅虎财经的24小时热门股票promptid: 67372b7b784e3a2b800f5b94）</p>
-<p data-source><strong>最近浏览　</strong>取当前用户最近成功打开 K 线的 100 只不同股票，沿用 App 现有股票市场范围。按最近打开时间倒序。重复打开只移到首位。打开第 101 只不同股票时，移出最久未打开的一只。切换周期或刷新行情不计为新打开。</p>
-<p data-source><strong>合并　</strong>两组股票按上市证券 ID 去重，每只证券保留一条。不同股类或上市地保留各自条目。</p>
-<h2 id="metadata" data-source>每只股票交给 Spotlight 的字段</h2>
-<p class="note" data-source>以英伟达的美股上市证券为例。</p>
-<table class="fields" role="table" aria-labelledby="metadata"><colgroup><col><col><col></colgroup><thead><tr role="row"><th role="columnheader" scope="col" data-source>字段及要求</th><th role="columnheader" scope="col" data-source>Apple 字段</th><th role="columnheader" scope="col" data-source>内容与示例</th></tr></thead><tbody><tr role="row"><th role="rowheader" scope="row" data-source>上市证券 ID <span class="level">必填</span></th><td role="cell" data-source><code>AppEntity.<wbr>id</code></td><td role="cell" data-source>使用证券库永久 ID，供去重、更新和跳转。改名或改代码时，同一上市证券沿用原 ID。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>股票代码和名称 <span class="level">必填</span></th><td role="cell" data-source><code>displayRepresentation.<wbr>title</code></td><td role="cell" data-source>格式为「代码 · 中文简称」，如 NVDA · 英伟达。没有中文名时显示英文名。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>英文名和交易所 <span class="level">必填</span></th><td role="cell" data-source><code>displayRepresentation.<wbr>subtitle</code></td><td role="cell" data-source>如 NVIDIA Corporation · NASDAQ。省略已在标题完整展示的英文名。股类或币种有助区分时追加。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>检索词 <span class="level">必填</span></th><td role="cell" data-source><code>attributeSet.<wbr>keywords</code></td><td role="cell" data-source>填标准代码、英文全称或简称、可用中文名和已核实别名。如 NVDA、NVIDIA、NVIDIA Corporation、英伟达、輝達。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>本地化别名 <span class="level">有则填</span></th><td role="cell" data-source><code>attributeSet.<wbr>alternateNames</code></td><td role="cell" data-source>保存证券库已有的地区名或其他正式名称。需要支持检索的别名也列入 keywords。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>描述和图标 <span class="level">可选</span></th><td role="cell" data-source><code>contentDescription / image</code></td><td role="cell" data-source>仅在有额外辨识价值时补充，如证券类别、公司图标。实时行情和 K 线图在打开 App 后加载。</td></tr></tbody></table>
-<h2 id="lifecycle" data-source>索引更新与验收</h2>
-<h3 id="routing" data-source>更新与跳转</h3>
-<p data-source><strong>同步索引　</strong>首次使用时建立索引。收录范围有变化时，按上市证券 ID 增加、更新或删除条目。只要股票仍在任一来源中，便保留该条目。</p>
-<p data-source><strong>点击结果　</strong>iOS 18 及以上将股票作为 IndexedEntity 写入命名索引，用 OpenIntent 的目标 ID 打开 K 线。冷启动或需要登录时保留目标，准备就绪后继续跳转。已失效的证券提示不可用，并更新索引。</p>
-<p data-source><strong>清理历史　</strong>清空浏览记录或退出账号时，移除仅来自该账号历史的条目；与热门榜重合的股票保留公开条目。个人浏览时间、账号、持仓和盈亏不写入检索词或结果文案。</p>
-<h3 id="acceptance" data-source>验收用例</h3>
-<table class="checks" role="table" aria-labelledby="acceptance"><colgroup><col><col></colgroup><thead><tr role="row"><th role="columnheader" scope="col" data-source>场景</th><th role="columnheader" scope="col" data-source>通过条件</th></tr></thead><tbody><tr role="row"><th role="rowheader" scope="row" data-source>按名称检索</th><td role="cell" data-source>真机启用 App 的搜索内容后，分别输入 NVDA、nvda、NVIDIA、英伟达、輝達，均可定位同一条 App 记录。用别名词库已收录的股票测试。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>区分股票</th><td role="cell" data-source>BRK.B 和经证券库确认的 BRK-B 指向同一 B 类股；BRK.A 打开 A 类股。同名或同代码的不同上市证券按 ID 跳转。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>最近 100 只</th><td role="cell" data-source>已有 100 只时重开其中一只，数量仍为 100 且该股排首位。再打开第 101 只，最久未打开的一只退出历史；若仍在热门榜，搜索条目保留。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>收录与移除</th><td role="cell" data-source>首次同步后，用户可以搜到从未浏览的上榜股票。股票离开两个来源后移除。切换账号后，旧账号独有的条目退出索引。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>直接打开 K 线</th><td role="cell" data-source>App 运行中及冷启动均打开所选股票的 K 线。先核对 App 自身索引中的 ID，再在真机验证检索和点击。系统首位展示不作为验收条件。</td></tr></tbody></table>
-<footer class="references" id="references"><h3>参考资料</h3><p data-source><a href="https://developer.apple.com/documentation/appintents/making-app-entities-available-in-spotlight">Apple 实体索引与打开方式</a>　·　<a href="https://developer.apple.com/documentation/corespotlight/cssearchableitemattributeset/keywords">检索词</a>　·　<a href="https://developer.apple.com/documentation/corespotlight/cssearchableitemattributeset/alternatenames">本地化别名</a>　·　<a href="https://developer.apple.com/documentation/appintents/verifying-your-app-intents-implementation">真机验证</a></p></footer></article></main></body></html>
+.srm {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  inline-size: 100%;
+  max-inline-size: 490px;
+  margin: 0;
+  padding: clamp(14px, 4%, 22px);
+  border: 1px solid #536072;
+  border-radius: 34px;
+  background:
+    radial-gradient(ellipse at 12% 97%, #23616e 0, transparent 41%),
+    radial-gradient(ellipse at 92% 90%, #70624e 0, transparent 49%),
+    linear-gradient(135deg, #192130 4%, #3b465a 61%, #333c4f);
+  color: #fcfcff;
+  font: 400 16px/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+  text-align: start;
+  color-scheme: dark;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.srm *, .srm *::before, .srm *::after { box-sizing: border-box; }
+
+.srm-search {
+  display: flex;
+  align-items: center;
+  column-gap: 0.29em;
+  min-inline-size: 0;
+  padding: 12px 14px;
+  border: 1px solid #676872;
+  border-radius: 24px;
+  background: linear-gradient(140deg, #15171ef7, #282a32f2);
+  box-shadow: inset 0 1px 1px #ffffff12, 0 6px 16px #11141f3d;
+  font-size: clamp(14px, 1.05rem, 18px);
+}
+
+.srm-query { flex: none; }
+.srm-completion {
+  min-inline-size: 0;
+  padding: .12em .32em .18em;
+  border-radius: 6px;
+  background: #47484f;
+  color: #f3f3f7;
+  overflow-wrap: anywhere;
+}
+.srm-action { white-space: nowrap; }
+.srm-app-badge {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  width: 27px;
+  height: 27px;
+  margin-inline-start: auto;
+  padding-block-end: 7px;
+  border: 1px solid #697fbd;
+  border-radius: 8px;
+  background: linear-gradient(150deg, #4566a5, #253557);
+  box-shadow: 0 1px 2px #0f152547;
+}
+.srm-app-badge i { width: 3px; border-radius: 1px; background: #ecf5ff; }
+.srm-app-badge i:nth-child(1) { height: 5px; }
+.srm-app-badge i:nth-child(2) { height: 9px; }
+.srm-app-badge i:nth-child(3) { height: 13px; }
+
+.srm-results {
+  min-inline-size: 0;
+  padding: 8px;
+  border: 1px solid #858b997a;
+  border-radius: 25px;
+  background: linear-gradient(130deg, #293141e8, #414755ee 72%, #444851d9);
+  box-shadow: inset 0 1px 2px #ffffff16, 0 8px 15px #141a2436;
+}
+.srm-hit, .srm-row { display: flex; align-items: center; }
+.srm-hit {
+  gap: 12px;
+  padding: 14px 12px;
+  border: 1px solid #b9c0d287;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #747e9370, #82839857);
+  box-shadow: inset 0 0 0 2px #c8ceda27;
+}
+.srm-copy { min-inline-size: 0; }
+.srm-copy strong, .srm-copy > span { display: block; overflow-wrap: anywhere; }
+.srm-copy strong { font-size: 1rem; line-height: 1.25; font-weight: 650; letter-spacing: -.02em; }
+.srm-copy > span { margin-block-start: 4px; font-size: 0.78rem; line-height: 1.4; color: #edf0f8; }
+.srm-open-arrow {
+  flex: none;
+  margin-inline-start: auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  background: #f0f2fb;
+  color: #424b60;
+  font: 700 15px/19px -apple-system, BlinkMacSystemFont, sans-serif;
+  text-align: center;
+}
+
+.srm-ticker-badge {
+  display: grid;
+  flex: none;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: 54px;
+  aspect-ratio: 1;
+  border: 1px solid #c8ed978c;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #35472e, #172920 69%);
+  box-shadow: inset 0 1px 0 #e2ffb02b, 0 2px 4px #15251d45;
+  color: #d8f8ad;
+}
+.srm-ticker-badge i {
+  display: block;
+  width: 27px;
+  height: 8px;
+  transform: skew(-25deg);
+  background: repeating-linear-gradient(to right, #c5ee91 0 5px, transparent 5px 9px);
+}
+.srm-ticker-badge b {
+  font: 750 10px/1.1 -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: .065em;
+}
+.srm-group { padding: 17px 12px 9px; }
+.srm-group-name {
+  display: block;
+  padding-block-end: 6px;
+  border-block-end: 1px solid #c2cad54f;
+  color: #f3f5fa;
+  font-weight: 600;
+  font-size: .8rem;
+  line-height: 1.3;
+}
+.srm-row { gap: 10px; padding-block-start: 12px; }
+.srm-row .srm-ticker-badge { width: 42px; gap: 2px; border-radius: 10px; }
+.srm-row .srm-ticker-badge i { width: 21px; height: 6px; background-size: 7px 100%; }
+.srm-row .srm-ticker-badge b { font-size: 8px; }
+.srm-row .srm-copy strong { font-size: .91rem; }
+.srm-row .srm-copy > span { font-size: .75rem; }
+
+@media (max-width: 380px) {
+  .srm { padding: 12px; border-radius: 25px; }
+  .srm-search { padding-inline: 10px; }
+  .srm-hit { gap: 8px; padding-inline: 8px; }
+  .srm-hit .srm-ticker-badge { width: 44px; border-radius: 10px; }
+}
+
+.hero .wrap{position:relative;padding-block:32px 38px}
+.languagebar{display:flex;justify-content:flex-end;align-items:center;gap:9px;margin-block-end:18px;color:var(--muted);font-size:13px}
+.languagebar select{background:var(--paper);border:1px solid #aebeb3;border-radius:6px;min-height:34px;padding:3px 8px;color:var(--ink);font:inherit}
+.languagebar select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+nav a{text-wrap:pretty}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+.source{border-block-start:2px solid #8fa99a;padding:12px 0 0;min-width:0}
+.source h3{font-size:1.02rem;line-height:1.5;color:var(--accent);margin:0 0 5px}
+.source p{margin:0;overflow-wrap:anywhere}
+article section+section{margin-top:38px}
+article section h2{margin:0 0 13px}
+article .merge{margin-top:15px;padding-top:10px;border-block-start:1px solid var(--line)}
+.inline-lead{margin-inline-end:.6em}
+.heading-note{margin-bottom:14px}
+.previewbox{width:min(100%,540px);margin:16px 0}
+.srm{max-inline-size:100%}
+.srm .srm-copy strong{color:#fcfcff}
+#example-caption{margin-top:8px}
+.ref-link{font-size:.86em;display:inline-block;text-decoration:underline;text-decoration-color:#9bb6a8;text-underline-offset:3px;margin-inline-start:.45em;line-height:1.65}
+.ref-link:after,.api-link:after{content:"↗";padding-inline-start:.22em;font-size:.8em}
+.fields{margin-top:10px}
+.fields col:nth-child(1){width:16%}.fields col:nth-child(2){width:34%}.fields col:nth-child(3){width:50%}
+.fields td,.fields th{padding:13px 10px}
+.api-link{color:var(--accent);text-decoration-color:#96b7a5}
+.api-link code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.84em}
+.api-status{display:block;color:var(--muted);font-size:.84em;line-height:1.5;margin-top:3px}
+.lifeline{margin:12px 0}.lifeline h3{margin:0;font-size:1rem}.lifeline p{margin:2px 0 14px}
+@media(max-width:720px){
+.sources{gap:14px;grid-template-columns:minmax(0,1fr)}
+.source{border-block-start:0;border-inline-start:3px solid #8fa99a;padding:4px 0 4px 12px}
+article section+section{margin-top:29px}
+.fields thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.fields,.fields tbody,.fields tr,.fields td,.fields th{display:block}
+.fields colgroup{display:none}
+.fields tbody tr{padding:12px 0;border-bottom:1px solid var(--line);border-top:0}
+.fields tbody tr:first-child{border-top:1px solid var(--line)}
+.fields tbody td,.fields tbody th{padding:0;border:0}
+.fields tbody td:nth-child(2){margin-block:2px 6px}
+.fields .api-status{display:inline-block;margin-inline-start:.8em}
+}
+@media(max-width:500px){.hero .wrap{padding-block:18px 24px}.languagebar{margin-block-end:14px}}
+@media print{.languagebar{display:none}.sources{grid-template-columns:1fr 1fr}.previewbox{width:340px;break-inside:avoid}.fields{display:table}.fields tbody{display:table-row-group}.fields tr{display:table-row}.fields td,.fields th{display:table-cell}.fields thead{position:static;width:auto;height:auto;clip-path:none;display:table-header-group}article section+section{margin-top:15pt}}
+</style></head><body><header class="hero"><div class="wrap"><div class="languagebar"><label data-i18n="language" for="doc-lang">文档语言</label><select id="doc-lang"><option lang="zh-CN" value="zh-CN">简体中文</option><option lang="zh-TW" value="zh-TW">繁體中文（台灣）</option><option lang="zh-HK" value="zh-HK">繁體中文（香港）</option><option lang="en" value="en">English</option></select></div><h1 data-i18n="title">股票 K 线的 Spotlight 检索需求</h1><p data-i18n="lede" class="lede">用户在 iPhone 上输入股票代码、公司名称、常用别名，点按本 App 的结果，直接打开该只股票的 K 线。</p></div></header><main class="layout"><aside><nav aria-labelledby="navlabel"><p data-i18n="toc" class="navtitle" id="navlabel">目录</p><ul><li><a data-i18n="coverage" href="#coverage">收录范围</a></li><li><a data-i18n="example" href="#example">搜索结果示意</a></li><li><a data-i18n="locale" href="#locale">语言与证券名称</a></li><li><a data-i18n="fields" href="#metadata">Spotlight 字段</a></li><li><a data-i18n="sync" href="#routing">索引更新与跳转</a></li></ul></nav></aside><article><section id="coverage" aria-labelledby="coverage-heading"><h2 data-i18n="coverage" id="coverage-heading">收录范围</h2><div class="sources"><div class="source"><h3 data-i18n="src1">来源一　热门榜</h3><p data-i18n="src1body">美股股票24小时热门榜（来自雅虎财经的24小时热门股票promptid: 67372b7b784e3a2b800f5b94）</p></div><div class="source"><h3 data-i18n="src2">来源二　最近浏览</h3><p data-i18n="src2body">取当前用户最近打开 K 线的 100 只不同股票，覆盖 App 已支持的股票市场。同一只股票再次打开时移到首位。打开第 101 只时，移出最久未打开的一只。</p></div></div><p class="merge"><strong data-i18n="merge" class="inline-lead">合并规则</strong><span data-i18n="mergebody">两组按上市证券 ID 合并，每只上市证券一条。不同上市地、不同股类分别建档。</span></p></section>
+<section id="example" aria-labelledby="example-heading"><h2 data-i18n="example" id="example-heading">搜索结果示意</h2><p data-i18n="exampleintro">以 NVDA 为例。输入代码后，系统建议和 App 分组结果都可指向同一张 K 线。</p><div class="previewbox"><figure class="srm" aria-labelledby="example-heading" aria-describedby="example-caption">
+  <div class="srm-search">
+    <span class="srm-query">nvda</span>
+    <span class="srm-completion">
+      <span data-i18n="mock.completion">· 英伟达</span>
+      <span class="srm-action"><span aria-hidden="true">— </span><span data-i18n="mock.open">打开</span></span>
+    </span>
+    <span class="srm-app-badge" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+  <div class="srm-results">
+    <div class="srm-hit">
+      <span class="srm-ticker-badge" aria-hidden="true"><i></i><b>NVDA</b></span>
+      <div class="srm-copy">
+        <strong data-i18n="mock.stockTitle">NVDA · 英伟达</strong>
+        <span data-i18n="mock.stockSubtitle">纳斯达克 · 普通股 · 美元</span>
+      </div>
+      <span class="srm-open-arrow" aria-hidden="true">↗</span>
+    </div>
+    <div class="srm-group">
+      <span class="srm-group-name" data-i18n="mock.app">行情 App</span>
+      <div class="srm-row">
+        <span class="srm-ticker-badge" aria-hidden="true"><i></i><b>NVDA</b></span>
+        <div class="srm-copy">
+          <strong data-i18n="mock.stockTitle">NVDA · 英伟达</strong>
+          <span data-i18n="mock.stockSubtitle">纳斯达克 · 普通股 · 美元</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+</div><p class="note" id="example-caption"><span data-i18n="examplecaption">图中搜索栏末端为 App 标识，股票结果左侧为 NVDA 代码图标。实际排版和排序由 iOS 决定。</span> <a data-i18n="ref.search" href="https://support.apple.com/guide/iphone/iph3c511548/ios" class="ref-link">Apple · iPhone 搜索</a></p></section>
+<section id="locale" aria-labelledby="locale-heading"><h2 data-i18n="locale" id="locale-heading">语言与证券名称</h2><p><span data-i18n="localerule">结果跟随用户为 App 选择的语言，默认采用系统首选的受支持语言。公司简称、交易所、证券类别、币种和提示文案分别本地化。缺少当地公司简称时采用发行人英文品牌名。股票代码保留交易所写法。</span> <a data-i18n="ref.loc" href="https://developer.apple.com/documentation/foundation/localizedstringresource" class="ref-link">Apple · 本地化字符串</a></p><p data-i18n="localenames">同一只 NVDA 在简体中文显示「英伟达」，台湾繁体显示「輝達」，香港繁体显示「英偉達」，英文显示「NVIDIA」。四个名称始终可检索，并指向同一上市证券 ID。</p></section>
+<section id="metadata" aria-labelledby="metadata-heading"><h2 data-i18n="fields" id="metadata-heading">Spotlight 字段</h2><p data-i18n="fieldintro" class="note heading-note">“Apple 接口”列标明字段的必需性，字段名可点开官方文档。“本产品规则”列定义股票内容的填法。</p><table class="fields" role="table" aria-labelledby="metadata-heading"><colgroup><col><col><col></colgroup><thead><tr role="row"><th data-i18n="h.field" scope="col" role="columnheader">字段</th><th data-i18n="h.apple" scope="col" role="columnheader">Apple 接口</th><th data-i18n="h.product" scope="col" role="columnheader">本产品规则</th></tr></thead><tbody><tr role="row"><th data-i18n="f.id" scope="row" role="rowheader">上市证券 ID</th><td role="cell"><a class="api-link" href="https://developer.apple.com/documentation/appintents/appentity/id"><code>AppEntity.<wbr>id</code></a><small data-i18n="required" class="api-status">Apple 必需</small></td><td data-i18n="r.id" role="cell">每条必填。使用现有永久上市证券 ID 做去重、更新和 K 线跳转。同一上市证券改名、改代码后沿用该 ID。</td></tr><tr role="row"><th data-i18n="f.title" scope="row" role="rowheader">结果标题</th><td role="cell"><a class="api-link" href="https://developer.apple.com/documentation/appintents/displayrepresentation/title"><code>displayRepresentation.<wbr>title</code></a><small data-i18n="required" class="api-status">Apple 必需</small></td><td data-i18n="r.title" role="cell">每条必填。格式为「股票代码 · 本地化证券简称」。有多个股类的股票在简称后保留股类，如 BRK.B · 伯克希尔 B 类股。</td></tr><tr role="row"><th data-i18n="f.subtitle" scope="row" role="rowheader">结果副标题</th><td role="cell"><a class="api-link" href="https://developer.apple.com/documentation/appintents/displayrepresentation/subtitle"><code>displayRepresentation.<wbr>subtitle</code></a><small data-i18n="optional" class="api-status">Apple 可选</small></td><td data-i18n="r.subtitle" role="cell">每条必填，依次展示交易所、证券类别、交易币种。普通股写「普通股」，美国存托凭证写「美国存托凭证」。NVDA 显示「纳斯达克 · 普通股 · 美元」。</td></tr><tr role="row"><th data-i18n="f.keywords" scope="row" role="rowheader">检索词</th><td role="cell"><a class="api-link" href="https://developer.apple.com/documentation/corespotlight/cssearchableitemattributeset/keywords"><code>attributeSet.<wbr>keywords</code></a><small data-i18n="optional" class="api-status">Apple 可选</small></td><td data-i18n="r.keywords" role="cell">每条必填。收录标准代码、英文全称、当地名称、已核实别名及行情商代码变体。BRK.B 与 BRK-B 指向 B 类股，BRK.A 单独指向 A 类股。</td></tr><tr role="row"><th data-i18n="f.alias" scope="row" role="rowheader">证券别名</th><td role="cell"><a class="api-link" href="https://developer.apple.com/documentation/corespotlight/cssearchableitemattributeset/alternatenames"><code>attributeSet.<wbr>alternateNames</code></a><small data-i18n="optional" class="api-status">Apple 可选</small></td><td data-i18n="r.alias" role="cell">收录发行人英文品牌名、常用地区译名及带股类的证券全称。NVDA 收录 NVIDIA、NVIDIA Corporation、英伟达、輝達、英偉達。股类别名绑定具体证券，例如 Berkshire Hathaway Class B 绑定 BRK.B。将这些名称同步写入检索词。</td></tr><tr role="row"><th data-i18n="f.image" scope="row" role="rowheader">股票图标</th><td role="cell"><a class="api-link" href="https://developer.apple.com/documentation/appintents/displayrepresentation/image-swift.property"><code>displayRepresentation.<wbr>image</code></a><small data-i18n="optional" class="api-status">Apple 可选</small></td><td data-i18n="r.image" role="cell">每条提供证券代码图标，沿用 K 线页的证券代码，在方形底板上显示完整代码。同一发行人的不同股类保留代码后缀，BRK.A 和 BRK.B 可直接区分。</td></tr></tbody></table></section>
+<section id="routing" aria-labelledby="routing-heading"><h2 data-i18n="sync" id="routing-heading">索引更新与跳转</h2><div class="lifeline"><h3 data-i18n="s.index">写入索引</h3><p><span data-i18n="r.index">iOS 18 起使用 IndexedEntity，把两个来源的并集写入命名的 Spotlight 索引。名称和检索词更新时复用同一 ID。切换 App 语言后，按新语言更新已有条目。</span> <a data-i18n="ref.indexed" href="https://developer.apple.com/documentation/appintents/indexedentity" class="ref-link">Apple · IndexedEntity</a> <a data-i18n="ref.index" href="https://developer.apple.com/documentation/appintents/making-app-entities-available-in-spotlight" class="ref-link">Apple · 实体索引</a></p></div><div class="lifeline"><h3 data-i18n="s.history">更新最近浏览</h3><p><span data-i18n="r.history">以成功打开股票 K 线为一次浏览。用户清空历史、退出账号、切换账号时，按当前两组来源重新计算索引，移除仅属于旧历史的条目。</span></p></div><div class="lifeline"><h3 data-i18n="s.route">打开 K 线</h3><p><span data-i18n="r.route">点按结果后，OpenIntent 将目标上市证券 ID 交给 K 线路由。冷启动时保留目标，界面就绪后打开对应 K 线。需要登录时在登录成功后继续打开原股票。</span> <a data-i18n="ref.open" href="https://developer.apple.com/documentation/appintents/openintent" class="ref-link">Apple · 打开目标实体</a></p></div></section></article></main><script type="application/json" id="translations">{"zh-CN":{"title":"股票 K 线的 Spotlight 检索需求","lede":"用户在 iPhone 上输入股票代码、公司名称、常用别名，点按本 App 的结果，直接打开该只股票的 K 线。","language":"文档语言","toc":"目录","coverage":"收录范围","src1":"来源一　热门榜","src1body":"美股股票24小时热门榜（来自雅虎财经的24小时热门股票promptid: 67372b7b784e3a2b800f5b94）","src2":"来源二　最近浏览","src2body":"取当前用户最近打开 K 线的 100 只不同股票，覆盖 App 已支持的股票市场。同一只股票再次打开时移到首位。打开第 101 只时，移出最久未打开的一只。","merge":"合并规则","mergebody":"两组按上市证券 ID 合并，每只上市证券一条。不同上市地、不同股类分别建档。","example":"搜索结果示意","exampleintro":"以 NVDA 为例。输入代码后，系统建议和 App 分组结果都可指向同一张 K 线。","mock.stockTitle":"NVDA · 英伟达","mock.stockSubtitle":"纳斯达克 · 普通股 · 美元","mock.open":"打开","mock.app":"行情 App","examplecaption":"图中搜索栏末端为 App 标识，股票结果左侧为 NVDA 代码图标。实际排版和排序由 iOS 决定。","locale":"语言与证券名称","localerule":"结果跟随用户为 App 选择的语言，默认采用系统首选的受支持语言。公司简称、交易所、证券类别、币种和提示文案分别本地化。缺少当地公司简称时采用发行人英文品牌名。股票代码保留交易所写法。","localenames":"同一只 NVDA 在简体中文显示「英伟达」，台湾繁体显示「輝達」，香港繁体显示「英偉達」，英文显示「NVIDIA」。四个名称始终可检索，并指向同一上市证券 ID。","fields":"Spotlight 字段","fieldintro":"“Apple 接口”列标明字段的必需性，字段名可点开官方文档。“本产品规则”列定义股票内容的填法。","h.field":"字段","h.apple":"Apple 接口","h.product":"本产品规则","required":"Apple 必需","optional":"Apple 可选","f.id":"上市证券 ID","r.id":"每条必填。使用现有永久上市证券 ID 做去重、更新和 K 线跳转。同一上市证券改名、改代码后沿用该 ID。","f.title":"结果标题","r.title":"每条必填。格式为「股票代码 · 本地化证券简称」。有多个股类的股票在简称后保留股类，如 BRK.B · 伯克希尔 B 类股。","f.subtitle":"结果副标题","r.subtitle":"每条必填，依次展示交易所、证券类别、交易币种。普通股写「普通股」，美国存托凭证写「美国存托凭证」。NVDA 显示「纳斯达克 · 普通股 · 美元」。","f.keywords":"检索词","r.keywords":"每条必填。收录标准代码、英文全称、当地名称、已核实别名及行情商代码变体。BRK.B 与 BRK-B 指向 B 类股，BRK.A 单独指向 A 类股。","f.alias":"证券别名","r.alias":"收录发行人英文品牌名、常用地区译名及带股类的证券全称。NVDA 收录 NVIDIA、NVIDIA Corporation、英伟达、輝達、英偉達。股类别名绑定具体证券，例如 Berkshire Hathaway Class B 绑定 BRK.B。将这些名称同步写入检索词。","f.image":"股票图标","r.image":"每条提供证券代码图标，沿用 K 线页的证券代码，在方形底板上显示完整代码。同一发行人的不同股类保留代码后缀，BRK.A 和 BRK.B 可直接区分。","sync":"索引更新与跳转","s.index":"写入索引","r.index":"iOS 18 起使用 IndexedEntity，把两个来源的并集写入命名的 Spotlight 索引。名称和检索词更新时复用同一 ID。切换 App 语言后，按新语言更新已有条目。","s.history":"更新最近浏览","r.history":"以成功打开股票 K 线为一次浏览。用户清空历史、退出账号、切换账号时，按当前两组来源重新计算索引，移除仅属于旧历史的条目。","s.route":"打开 K 线","r.route":"点按结果后，OpenIntent 将目标上市证券 ID 交给 K 线路由。冷启动时保留目标，界面就绪后打开对应 K 线。需要登录时在登录成功后继续打开原股票。","ref.loc":"Apple · 本地化字符串","ref.index":"Apple · 实体索引","ref.open":"Apple · 打开目标实体","ref.indexed":"Apple · IndexedEntity","ref.search":"Apple · iPhone 搜索","mock.completion":"· 英伟达"},"zh-TW":{"title":"股票 K 線的 Spotlight 搜尋需求","lede":"使用者在 iPhone 上輸入股票代號、公司名稱、常用別名，點一下這個 App 的搜尋結果，就能直接開啟該檔股票的 K 線圖。","language":"文件語言","toc":"目錄","coverage":"收錄範圍","src1":"來源一　熱門股榜單","src1body":"美股 24 小時熱門榜（來源：Yahoo 財經 24 小時熱門股票，promptid: 67372b7b784e3a2b800f5b94）","src2":"來源二　最近瀏覽","src2body":"收錄使用者最近開啟 K 線圖的 100 檔不同股票，涵蓋 App 支援的股票市場。再次開啟同一檔股票時，將它移到最前面。開啟第 101 檔時，移除最久沒有開啟的那一檔。","merge":"合併規則","mergebody":"依上市證券 ID 合併兩個來源，每檔上市證券保留一筆。上市地不同、股份類別不同的證券分別建檔。","example":"搜尋結果示意","exampleintro":"以 NVDA 為例。輸入股票代號後，系統建議和 App 分組下的結果都可連到同一張 K 線圖。","mock.stockTitle":"NVDA · 輝達","mock.stockSubtitle":"那斯達克 · 普通股 · 美元","mock.open":"開啟","mock.app":"股市行情 App","examplecaption":"搜尋欄末端顯示 App 圖像，股票結果左側顯示 NVDA 代號圖示。實際版面與排序由 iOS 決定。","locale":"語言與證券名稱","localerule":"搜尋結果採用使用者為 App 設定的語言。預設使用系統偏好語言中排序最前且 App 支援的語言。公司簡稱、交易所、證券類別、交易幣別及提示文字分別在地化。若無當地慣用的公司簡稱，則顯示發行人的英文品牌名稱。股票代號保留交易所的寫法。","localenames":"同一檔 NVDA 在簡體中文顯示「英伟达」，台灣繁體中文顯示「輝達」，香港繁體中文顯示「英偉達」，英文顯示「NVIDIA」。四個名稱在所有語言下皆可搜尋，並連到同一個上市證券 ID。","fields":"Spotlight 欄位","fieldintro":"「Apple API」欄標示欄位是否必填，點選欄位名稱可查看 Apple 官方文件。「本產品規則」欄說明股票資料的填寫方式。","h.field":"欄位","h.apple":"Apple API","h.product":"本產品規則","required":"Apple 必填","optional":"Apple 選填","f.id":"上市證券 ID","r.id":"每筆必填。沿用現有的永久上市證券 ID，識別重複資料、更新索引並開啟對應 K 線圖。同一上市證券更名、變更股票代號後仍沿用原 ID。","f.title":"結果標題","r.title":"每筆必填。格式為「股票代碼 · 當地證券簡稱」，例如「NVDA · 輝達」。有多種股份類別時，簡稱須保留類別，例如「BRK.B · 波克夏 B 類股」。","f.subtitle":"結果副標題","r.subtitle":"每筆必填。依序顯示交易所、證券類別、交易幣別。普通股標為「普通股」，美國存託憑證標為「美國存託憑證」。NVDA 顯示「那斯達克 · 普通股 · 美元」。","f.keywords":"搜尋關鍵字","r.keywords":"每筆必填。收錄標準股票代號、英文全名、當地名稱、已核實的別名，以及行情供應商使用的代號寫法。BRK.B 與 BRK-B 都對應 B 類股，BRK.A 則對應 A 類股。","f.alias":"證券別名","r.alias":"收錄發行人的英文品牌名稱、各地慣用譯名，以及包含股份類別的證券全名。NVDA 收錄 NVIDIA、NVIDIA Corporation、英伟达、輝達、英偉達。帶有股份類別的別名須對應到特定證券，例如 Berkshire Hathaway Class B 對應 BRK.B。以上名稱同步寫入搜尋關鍵字。","f.image":"股票圖示","r.image":"每筆都提供股票代號圖示，在方形底圖上顯示 K 線圖頁面使用的完整代號。同一發行人的不同類別股票須保留代號尾碼，讓使用者能直接區分 BRK.A 與 BRK.B。","sync":"更新索引與開啟 K 線圖","s.index":"寫入索引","r.index":"自 iOS 18 起使用 IndexedEntity，合併兩個來源後寫入具名的 Spotlight 索引。更新名稱與搜尋關鍵字時沿用同一個 ID。切換 App 語言後，以新語言更新既有項目。","s.history":"更新最近瀏覽","r.history":"成功開啟股票 K 線圖就計為一次瀏覽。使用者清除瀏覽紀錄、登出帳號、切換帳號時，依兩個來源的最新內容重新計算索引，移除僅來自原瀏覽紀錄的項目。","s.route":"開啟 K 線圖","r.route":"點一下搜尋結果後，OpenIntent 會將目標上市證券 ID 傳給 K 線圖的導覽邏輯。App 冷啟動時先保留目標，等畫面就緒後開啟對應的 K 線圖。若需登入，登入成功後接續開啟原先選取的股票 K 線圖。","ref.loc":"Apple · 字串在地化","ref.index":"Apple · 實體索引","ref.open":"Apple · 開啟目標實體","ref.indexed":"Apple · IndexedEntity","ref.search":"Apple · iPhone 搜尋","mock.completion":"· 輝達"},"zh-HK":{"title":"股票 K 線圖的 Spotlight 搜尋需求","lede":"用戶在 iPhone 上輸入股票代號、公司名稱、常用別名，點一下此 App 的搜尋結果，即可直接開啟該股票的 K 線圖。","language":"文件語言","toc":"目錄","coverage":"收錄範圍","src1":"來源一　熱門股票榜","src1body":"美股 24 小時熱門榜（來源：Yahoo 財經 24 小時熱門股票，promptid: 67372b7b784e3a2b800f5b94）","src2":"來源二　最近瀏覽","src2body":"收錄用戶最近開啟 K 線圖的 100 隻不同股票，涵蓋 App 支援的股票市場。再次開啟同一隻股票時，將其移至首位。開啟第 101 隻時，移除最久沒有開啟的一隻。","merge":"合併規則","mergebody":"按上市證券 ID 合併兩個來源，每隻上市證券保留一項。上市地點不同、股份類別不同的證券各自建立記錄。","example":"搜尋結果示意","exampleintro":"以 NVDA 為例。輸入股票代號後，系統建議及 App 分組下的搜尋結果均可開啟同一張 K 線圖。","mock.stockTitle":"NVDA · 英偉達","mock.stockSubtitle":"納斯達克 · 普通股 · 美元","mock.open":"開啟","mock.app":"股票報價 App","examplecaption":"搜尋欄末端顯示 App 圖像，股票結果左側顯示 NVDA 代號圖示。實際版面及排序由 iOS 決定。","locale":"語言及證券名稱","localerule":"搜尋結果採用用戶為 App 選擇的語言。預設採用系統偏好語言中排名最前且 App 支援的語言。公司簡稱、交易所、證券類別、交易貨幣及提示文字均按當地用語顯示。沒有當地慣用的公司簡稱時，顯示發行人的英文品牌名稱。股票代號沿用交易所的寫法。","localenames":"同一隻 NVDA 在簡體中文顯示「英伟达」，台灣繁體中文顯示「輝達」，香港繁體中文顯示「英偉達」，英文顯示「NVIDIA」。四個名稱在所有語言設定下均可搜尋，並連到同一個上市證券 ID。","fields":"Spotlight 欄位","fieldintro":"「Apple API」一欄列明欄位是否必填，點選欄位名稱可開啟 Apple 官方文件。「本產品規則」一欄說明如何填寫股票資料。","h.field":"欄位","h.apple":"Apple API","h.product":"本產品規則","required":"Apple 必填","optional":"Apple 選填","f.id":"上市證券 ID","r.id":"每項必填。使用現有的永久上市證券 ID 識別重複記錄、更新索引及開啟相應的 K 線圖。同一上市證券更名、更改代號後仍沿用原有 ID。","f.title":"結果標題","r.title":"每項必填。格式為「股票代碼 · 當地證券簡稱」，例如「NVDA · 英偉達」。如有多個股份類別，簡稱須保留類別，例如「BRK.B · 巴郡 B 類股」。","f.subtitle":"結果副標題","r.subtitle":"每項必填。依次顯示交易所、證券類別及交易貨幣。普通股顯示為「普通股」，美國預託證券顯示為「美國預託證券」。NVDA 顯示「納斯達克 · 普通股 · 美元」。","f.keywords":"搜尋關鍵字","r.keywords":"每項必填。收錄標準股票代號、英文全名、當地名稱、已核實的別名，以及報價服務商採用的代號寫法。BRK.B 及 BRK-B 均對應 B 類股，BRK.A 則對應 A 類股。","f.alias":"證券別名","r.alias":"收錄發行人的英文品牌名稱、各地常用譯名，以及列明股份類別的證券全名。NVDA 收錄 NVIDIA、NVIDIA Corporation、英伟达、輝達、英偉達。列明股份類別的別名須對應指定證券，例如 Berkshire Hathaway Class B 對應 BRK.B。以上名稱一併寫入搜尋關鍵字。","f.image":"股票圖示","r.image":"每項均提供股票代號圖示，在方形底圖上顯示 K 線圖頁面使用的完整代號。同一發行人的不同類別股份須保留代號後綴，讓用戶可直接區分 BRK.A 及 BRK.B。","sync":"更新索引及開啟 K 線圖","s.index":"寫入索引","r.index":"由 iOS 18 起使用 IndexedEntity，將兩個來源的合併結果寫入已命名的 Spotlight 索引。更新名稱及搜尋關鍵字時沿用同一個 ID。切換 App 語言後，按新語言更新現有項目。","s.history":"更新最近瀏覽","r.history":"成功開啟股票 K 線圖即計作一次瀏覽。用戶清除瀏覽記錄、登出帳戶、切換帳戶時，按兩個來源的最新內容重新計算索引，移除僅來自原有瀏覽記錄的項目。","s.route":"開啟 K 線圖","r.route":"點一下搜尋結果後，OpenIntent 會將目標上市證券 ID 傳給 K 線圖的導覽邏輯。App 冷啟動時保留目標，待介面準備就緒後開啟對應的 K 線圖。如須登入，登入成功後繼續開啟原先選取的股票 K 線圖。","ref.loc":"Apple · 字串本地化","ref.index":"Apple · 實體索引","ref.open":"Apple · 開啟目標實體","ref.indexed":"Apple · IndexedEntity","ref.search":"Apple · iPhone 搜尋","mock.completion":"· 英偉達"},"en":{"title":"Finding stock charts in Spotlight","lede":"iPhone Spotlight recognizes tickers, company names and familiar aliases. Tap the app’s result to open the candlestick chart for that listing.","language":"Document language","toc":"Contents","coverage":"Stocks to index","src1":"Source 1 · Trending stocks","src1body":"24-hour trending US stocks (Yahoo Finance 24-hour trending stocks, promptid: 67372b7b784e3a2b800f5b94)","src2":"Source 2 · Recently viewed stocks","src2body":"Keep the 100 distinct listings whose charts the current user opened most recently, across the app’s supported stock markets. Opening a listing again moves it to the front. The 101st distinct listing displaces the least recently opened one.","merge":"Combining the sources","mergebody":"Combine both sets by permanent listing ID. Create one entry per listing, with separate entries for each venue and share class.","example":"How a result looks","exampleintro":"For NVDA, the suggested result and the app’s grouped result can both open the same chart.","mock.stockTitle":"NVDA · NVIDIA","mock.stockSubtitle":"Nasdaq · Common stock · USD","mock.open":"Open","mock.app":"Market app","examplecaption":"The app mark appears at the end of the search field. Each stock result carries the NVDA ticker tile on its left. iOS controls layout and ranking.","locale":"Language and security names","localerule":"Use the user’s chosen app language, defaulting to the system’s preferred supported language. Localize the company name, exchange, security type, currency and app messages. Use the issuer’s English brand name when a local display name is unavailable. Preserve exchange ticker notation.","localenames":"The same NVDA listing displays 英伟达 in Simplified Chinese, 輝達 in Traditional Chinese for Taiwan, 英偉達 in Traditional Chinese for Hong Kong, and NVIDIA in English. All four names stay searchable in every language and resolve to one listing ID.","fields":"Spotlight fields","fieldintro":"The Apple API column identifies required and optional fields. Select a field name to open its official documentation. The product rules specify what this app supplies.","h.field":"Field","h.apple":"Apple API","h.product":"Product rule","required":"Required by Apple","optional":"Optional in Apple’s API","f.id":"Listing ID","r.id":"Always supply the permanent listing ID for deduplication, updates and chart navigation. A listing keeps its ID through name and ticker changes.","f.title":"Result title","r.title":"Always supply the exchange ticker and localized security name, separated by a middle dot. For an issuer with multiple share classes, retain the class in the name, as in BRK.B · Berkshire Hathaway Class B.","f.subtitle":"Result subtitle","r.subtitle":"Always show the exchange, security type and trading currency, in that order. Label common shares “Common stock” and American depositary receipts “ADR”. NVDA displays “Nasdaq · Common stock · USD”.","f.keywords":"Search terms","r.keywords":"Always supply the canonical ticker, full English name, local names, verified aliases and vendor ticker variants. BRK.B and BRK-B resolve to Class B. BRK.A resolves to its own Class A listing.","f.alias":"Alternate names","r.alias":"Include the issuer’s English brand, recognized regional names and class-qualified security names. For NVDA, use NVIDIA, NVIDIA Corporation, 英伟达, 輝達 and 英偉達. Bind a class-qualified name to its listing, such as Berkshire Hathaway Class B to BRK.B. Copy these names into search terms.","f.image":"Stock icon","r.image":"Supply a ticker tile for every listing. Render the complete ticker used on the chart on a square background. Keep the class suffix so BRK.A and BRK.B can be distinguished at a glance.","sync":"Index updates and chart navigation","s.index":"Index listings","r.index":"On iOS 18 and later, publish the combined listing set to a named Spotlight index using IndexedEntity. Reuse the ID for name and keyword changes. Refresh existing entries in the new language when the app language changes.","s.history":"Update recent history","r.history":"Record a view when a stock chart successfully opens. When history is cleared, on sign-out and on account switch, recompute both sources for the current user and remove entries unique to the previous history.","s.route":"Open the chart","r.route":"On a tap, OpenIntent passes the target listing ID to the chart router. Preserve that destination through a cold start and open it when the interface is ready. If sign-in is required, continue to the original chart after sign-in.","ref.loc":"Apple · Localized strings","ref.index":"Apple · Indexing entities","ref.open":"Apple · Opening an entity","ref.indexed":"Apple · IndexedEntity","ref.search":"Apple · Search on iPhone","mock.completion":"· NVIDIA"}}</script><script>
+(() => {
+  const translations = JSON.parse(document.getElementById('translations').textContent);
+  const select = document.getElementById('doc-lang');
+  const storageKey = 'spotlight-prd-language';
+  function localize(tag) {
+    const value = String(tag).toLowerCase();
+    if (value.startsWith('zh')) {
+      if (value.includes('-hk') || value.includes('-mo')) return 'zh-HK';
+      if (value.includes('-tw') || value.includes('-hant')) return 'zh-TW';
+      return 'zh-CN';
+    }
+    if (value.startsWith('en')) return 'en';
+    return null;
+  }
+  function apply(lang) {
+    const text = translations[lang];
+    document.documentElement.lang = lang;
+    document.title = text.title;
+    document.querySelector('meta[name="description"]').content = text.lede;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = text[el.dataset.i18n];
+    });
+    select.value = lang;
+  }
+  const url = new URL(location.href);
+  let saved;
+  try { saved = localStorage.getItem(storageKey); } catch {}
+  const userLocale = (navigator.languages || [navigator.language]).map(localize).find(Boolean);
+  const wanted = url.searchParams.get('lang');
+  apply(Object.hasOwn(translations,wanted) ? wanted : Object.hasOwn(translations,saved) ? saved : userLocale || 'en');
+  select.addEventListener('change', () => {
+    apply(select.value);
+    try { localStorage.setItem(storageKey,select.value); } catch {}
+    const next = new URL(location.href);
+    next.searchParams.set('lang',select.value);
+    try { history.replaceState(null,'',next); } catch {}
+  });
+})();
+</script></body></html>
