@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="用户在 iPhone 系统搜索输入股票代码、公司名或常用别名，点击本 App 的股票结果，直接打开对应上市证券的 K 线页。"><title>股票 K 线的 Spotlight 检索需求</title><style>
+:root{color-scheme:light;--ink:#182821;--body:#36473e;--muted:#53665d;--accent:#176746;--line:#d5ded7;--paper:#fcfcf9;--tint:#eff4ef;--font:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Sans 3",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:26px}
+body{margin:0;background:var(--paper);font:16px/1.85 var(--font);color:var(--body);overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+::selection{background:#c9e8d4;color:var(--ink)}
+a{color:var(--accent);text-underline-offset:.24em;text-decoration-thickness:1px}
+a:hover{text-decoration:underline}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.hero{border-top:5px solid #215b43;border-bottom:1px solid var(--line);background:#eff4ee}
+.wrap,.layout{width:min(1168px,100%);margin:0 auto;padding-inline:clamp(20px,4.5vw,64px)}
+.hero .wrap{padding-block:clamp(36px,5vw,68px) clamp(28px,3.4vw,48px)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{color:var(--ink);text-wrap:pretty}
+h1{text-wrap:balance;font-size:clamp(29px,4.3vw,51px);letter-spacing:-.035em;line-height:1.32;font-weight:710}
+.lede{max-width:54em;margin-top:16px;font-size:clamp(16px,1.45vw,18px);line-height:1.9}
+.layout{display:grid;grid-template-columns:172px minmax(0,1fr);gap:clamp(32px,5vw,68px);padding-block:42px 76px}
+aside{min-width:0}
+nav{position:sticky;top:32px;border-inline-start:1px solid var(--line);padding-inline-start:17px}
+.navtitle{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:9px}
+nav ul{margin:0;padding:0;list-style:none}nav li{margin:6px 0}
+nav a{font-size:14px;color:var(--body);text-decoration:none}nav a:hover,nav a:focus-visible{color:var(--accent)}
+article{min-width:0}
+article h2{margin:41px 0 15px;font-size:clamp(22px,2.1vw,27px);line-height:1.45;letter-spacing:-.025em}
+article h2:first-child{margin-top:0}
+article h3{margin:24px 0 12px;font-size:20px;line-height:1.5}
+article p{margin:10px 0}
+strong{color:var(--ink);font-weight:680}
+.data-source{padding:11px 16px;background:var(--tint);border-inline-start:3px solid #42765a;color:var(--ink);overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:15px}
+table{font-size:15px;width:100%;border-collapse:collapse;text-align:left;margin:10px 0 21px;table-layout:fixed}
+td,th{padding:11px 12px;vertical-align:top;line-height:1.72;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+thead th{color:#2d4537;background:#e8efe7;font-weight:650;border-top:1px solid var(--line)}
+tbody th{color:var(--ink);font-weight:660}
+.fields col:nth-child(1){width:21%}.fields col:nth-child(2){width:32%}.checks col:first-child{width:21%}
+.level{display:block;font-weight:450;color:var(--muted);font-size:12px;margin-top:3px}
+code{font: .89em/1.6 "SFMono-Regular",Consolas,"Liberation Mono",monospace;color:#26533d;overflow-wrap:anywhere}
+.references{margin-top:36px;padding-top:16px;border-top:1px solid var(--line)}
+.references h3{margin:0 0 4px;font-size:15px}.references p{font-size:14px;margin:3px 0}
+@media(max-width:900px){
+.layout{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:21px}
+nav{position:static;border-inline-start:0;border-bottom:1px solid var(--line);padding:0 0 15px}
+nav ul{display:flex;gap:5px 18px;flex-wrap:wrap}nav li{margin:0}.navtitle{margin-bottom:3px}
+}
+@media(max-width:620px){
+table,tbody,tr{display:block}.fields colgroup,.checks colgroup{display:none}
+table thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+tr{border-block-start:1px solid var(--line);padding:11px 0 13px}
+td,th{display:block;border:0;padding:0}
+tbody th{font-size:16px}
+.level{display:inline;margin-inline-start:9px}
+.fields td:nth-child(2){margin-top:2px}
+tbody td:last-child{margin-top:6px}
+.data-source{padding:10px 12px}
+.layout{padding-bottom:42px}
+}
+@media print{
+body{background:white;font-size:10.5pt;line-height:1.6;color:black}
+aside{display:none}.hero{border-top:0;background:white}
+.hero .wrap,.wrap,.layout{width:100%;padding:0;display:block}
+.hero .wrap{padding-bottom:8pt}.layout{padding-top:10pt}
+h1{font-size:24pt}.lede{margin-top:4pt;font-size:11pt}
+article h2,article h3{break-after:avoid;margin:12pt 0 5pt}article h2{font-size:16pt}
+table{font-size:9pt;display:table}table thead{display:table-header-group;position:static;clip-path:none}tbody{display:table-row-group}tr{display:table-row;break-inside:avoid}th,td{display:table-cell;padding:5pt}
+.references{margin-top:12pt}.data-source{background:none}
+}
+</style></head>
+<body><header class="hero"><div class="wrap"><h1 data-source>股票 K 线的 Spotlight 检索需求</h1><p class="lede" data-source>用户在 iPhone 系统搜索输入股票代码、公司名或常用别名，点击本 App 的股票结果，直接打开对应上市证券的 K 线页。</p></div></header>
+<main class="layout"><aside><nav aria-label="文档目录"><p class="navtitle">目录</p><ul><li><a href="#coverage">收录范围</a></li><li><a href="#metadata">检索字段</a></li><li><a href="#routing">更新与跳转</a></li><li><a href="#acceptance">验收用例</a></li><li><a href="#references">参考资料</a></li></ul></nav></aside><article aria-label="需求正文">
+<h2 id="coverage" data-source>收录范围</h2>
+<p class="data-source" data-source>美股股票24小时热门榜（来自雅虎财经的24小时热门股票promptid: 67372b7b784e3a2b800f5b94）</p>
+<p data-source><strong>最近浏览　</strong>取当前用户最近成功打开 K 线的 100 只不同股票，沿用 App 现有股票市场范围。按最近打开时间倒序。重复打开只移到首位。打开第 101 只不同股票时，移出最久未打开的一只。切换周期或刷新行情不计为新打开。</p>
+<p data-source><strong>合并　</strong>两组股票按上市证券 ID 去重，每只证券保留一条。不同股类或上市地保留各自条目。</p>
+<h2 id="metadata" data-source>每只股票交给 Spotlight 的字段</h2>
+<p class="note" data-source>以英伟达的美股上市证券为例。</p>
+<table class="fields" role="table" aria-labelledby="metadata"><colgroup><col><col><col></colgroup><thead><tr role="row"><th role="columnheader" scope="col" data-source>字段及要求</th><th role="columnheader" scope="col" data-source>Apple 字段</th><th role="columnheader" scope="col" data-source>内容与示例</th></tr></thead><tbody><tr role="row"><th role="rowheader" scope="row" data-source>上市证券 ID <span class="level">必填</span></th><td role="cell" data-source><code>AppEntity.<wbr>id</code></td><td role="cell" data-source>使用证券库永久 ID，供去重、更新和跳转。改名或改代码时，同一上市证券沿用原 ID。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>股票代码和名称 <span class="level">必填</span></th><td role="cell" data-source><code>displayRepresentation.<wbr>title</code></td><td role="cell" data-source>格式为「代码 · 中文简称」，如 NVDA · 英伟达。没有中文名时显示英文名。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>英文名和交易所 <span class="level">必填</span></th><td role="cell" data-source><code>displayRepresentation.<wbr>subtitle</code></td><td role="cell" data-source>如 NVIDIA Corporation · NASDAQ。省略已在标题完整展示的英文名。股类或币种有助区分时追加。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>检索词 <span class="level">必填</span></th><td role="cell" data-source><code>attributeSet.<wbr>keywords</code></td><td role="cell" data-source>填标准代码、英文全称或简称、可用中文名和已核实别名。如 NVDA、NVIDIA、NVIDIA Corporation、英伟达、輝達。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>本地化别名 <span class="level">有则填</span></th><td role="cell" data-source><code>attributeSet.<wbr>alternateNames</code></td><td role="cell" data-source>保存证券库已有的地区名或其他正式名称。需要支持检索的别名也列入 keywords。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>描述和图标 <span class="level">可选</span></th><td role="cell" data-source><code>contentDescription / image</code></td><td role="cell" data-source>仅在有额外辨识价值时补充，如证券类别、公司图标。实时行情和 K 线图在打开 App 后加载。</td></tr></tbody></table>
+<h2 id="lifecycle" data-source>索引更新与验收</h2>
+<h3 id="routing" data-source>更新与跳转</h3>
+<p data-source><strong>同步索引　</strong>首次使用时建立索引。收录范围有变化时，按上市证券 ID 增加、更新或删除条目。只要股票仍在任一来源中，便保留该条目。</p>
+<p data-source><strong>点击结果　</strong>iOS 18 及以上将股票作为 IndexedEntity 写入命名索引，用 OpenIntent 的目标 ID 打开 K 线。冷启动或需要登录时保留目标，准备就绪后继续跳转。已失效的证券提示不可用，并更新索引。</p>
+<p data-source><strong>清理历史　</strong>清空浏览记录或退出账号时，移除仅来自该账号历史的条目；与热门榜重合的股票保留公开条目。个人浏览时间、账号、持仓和盈亏不写入检索词或结果文案。</p>
+<h3 id="acceptance" data-source>验收用例</h3>
+<table class="checks" role="table" aria-labelledby="acceptance"><colgroup><col><col></colgroup><thead><tr role="row"><th role="columnheader" scope="col" data-source>场景</th><th role="columnheader" scope="col" data-source>通过条件</th></tr></thead><tbody><tr role="row"><th role="rowheader" scope="row" data-source>按名称检索</th><td role="cell" data-source>真机启用 App 的搜索内容后，分别输入 NVDA、nvda、NVIDIA、英伟达、輝達，均可定位同一条 App 记录。用别名词库已收录的股票测试。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>区分股票</th><td role="cell" data-source>BRK.B 和经证券库确认的 BRK-B 指向同一 B 类股；BRK.A 打开 A 类股。同名或同代码的不同上市证券按 ID 跳转。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>最近 100 只</th><td role="cell" data-source>已有 100 只时重开其中一只，数量仍为 100 且该股排首位。再打开第 101 只，最久未打开的一只退出历史；若仍在热门榜，搜索条目保留。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>收录与移除</th><td role="cell" data-source>首次同步后，用户可以搜到从未浏览的上榜股票。股票离开两个来源后移除。切换账号后，旧账号独有的条目退出索引。</td></tr><tr role="row"><th role="rowheader" scope="row" data-source>直接打开 K 线</th><td role="cell" data-source>App 运行中及冷启动均打开所选股票的 K 线。先核对 App 自身索引中的 ID，再在真机验证检索和点击。系统首位展示不作为验收条件。</td></tr></tbody></table>
+<footer class="references" id="references"><h3>参考资料</h3><p data-source><a href="https://developer.apple.com/documentation/appintents/making-app-entities-available-in-spotlight">Apple 实体索引与打开方式</a>　·　<a href="https://developer.apple.com/documentation/corespotlight/cssearchableitemattributeset/keywords">检索词</a>　·　<a href="https://developer.apple.com/documentation/corespotlight/cssearchableitemattributeset/alternatenames">本地化别名</a>　·　<a href="https://developer.apple.com/documentation/appintents/verifying-your-app-intents-implementation">真机验证</a></p></footer></article></main></body></html>
